@@ -1,0 +1,11 @@
+{
+  "geode": "v6.1.0",
+  "gd": {
+    "android": "2.2091"
+  },
+  "id": "clickfix.mobile",
+  "name": "ClickFix Mobile",
+  "version": "1.0.0",
+  "developer": "s05443829-ops",
+  "description": "Melhorias de registro de toque e resposta de entrada no Geometry Dash Mobile."
+}
