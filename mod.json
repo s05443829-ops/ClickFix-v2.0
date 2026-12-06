@@ -1,3 +1,4 @@
+
 {
   "geode": "6.1.0",
   "gd": {
@@ -7,13 +8,13 @@
   "name": "ClickFix Mobile",
   "version": "1.2.1",
   "developer": "Miguelfxcs",
-  "description": "Melhorias de registro de toque e resposta de entrada no Geometry Dash Mobile."
-,
-"settings": {
+  "description": "Melhorias de registro de toque e resposta de entrada no Geometry Dash Mobile.",
+  "settings": {
     "clickfix-enabled": {
-        "name": "ClickFix",
-        "description": "Ativa ou desativa o ClickFix Mobile.",
-        "type": "bool",
-        "default": true
+      "name": "ClickFix",
+      "description": "Ativa ou desativa o ClickFix Mobile.",
+      "type": "bool",
+      "default": true
     }
+  }
 }
