@@ -6,7 +6,7 @@
   },
   "id": "clickfix.mobile",
   "name": "ClickFix Mobile",
-  "version": "1.2.1",
+  "version": "1.2.7",
   "developer": "Miguelfxcs",
   "description": "ClickFix Mobile com menu e configuração de ticks.",
   "settings": {
