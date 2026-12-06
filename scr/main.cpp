@@ -1,11 +1,11 @@
 
 #include <Geode/Geode.hpp>
 #include <Geode/modify/MenuLayer.hpp>
-#include <Geode/modify/PlayerObject.hpp>
 
 using namespace geode::prelude;
 
-class $modify(ClickFixMenuLayer, MenuLayer) {
+class $modify(ClickFixMenu, MenuLayer) {
+
     bool init() {
         if (!MenuLayer::init())
             return false;
@@ -15,133 +15,143 @@ class $modify(ClickFixMenuLayer, MenuLayer) {
         auto menu = CCMenu::create();
         menu->setPosition({0, 0});
 
-        // Botão principal
-        auto toggle = CCMenuItemSpriteExtra::create(
-            ButtonSprite::create("TOGGLE"),
-            this,
-            menu_selector(ClickFixMenuLayer::onToggle)
-        );
-
-        toggle->setPosition({size.width - 90, size.height - 45});
-        menu->addChild(toggle);
-
-        // Estado ON/OFF
-        bool enabled =
-            Mod::get()->getSettingValue<bool>("clickfix-enabled");
-
+        // Estado do ClickFix
         auto state = CCLabelBMFont::create(
-            enabled ? "CLICKFIX: ON" : "CLICKFIX: OFF",
+            "",
             "bigFont.fnt"
         );
 
         state->setID("clickfix-state");
         state->setScale(0.45f);
-        state->setPosition({size.width - 90, size.height - 75});
-        this->addChild(state);
+        state->setPosition({size.width - 100, size.height - 35});
+        this->addChild(state, 101);
 
-        // Valor atual
-        updateTicksLabel();
+        updateState();
 
-        // Botões de ajuste
-        auto addButton = [&](const char* name, int amount,
-                             float x, float y) {
-            auto button = CCMenuItemSpriteExtra::create(
-                ButtonSprite::create(name),
-                this,
-                menu_selector(ClickFixMenuLayer::onTickChange)
-            );
+        // Botão de ativar/desativar
+        addButton("CLICKFIX", 0,
+            size.width - 100, size.height - 65, menu);
 
-            button->setTag(amount);
-            button->setScale(0.65f);
-            button->setPosition({x, y});
-            menu->addChild(button);
-        };
+        // Texto dos ticks
+        auto ticks = CCLabelBMFont::create(
+            "",
+            "bigFont.fnt"
+        );
 
-        float center = size.width / 2;
+        ticks->setID("clickfix-ticks");
+        ticks->setScale(0.55f);
+        ticks->setPosition({size.width - 100, size.height - 100});
+        this->addChild(ticks, 101);
 
-        addButton("-1", -1, center - 100, 65);
-        addButton("-5", -5, center, 65);
-        addButton("-10", -10, center + 100, 65);
+        updateTicks();
 
-        addButton("+1", 1, center - 100, 25);
-        addButton("+5", 5, center, 25);
-        addButton("+10", 10, center + 100, 25);
+        // Ajustes de ticks
+        addButton("-1", -1, size.width - 180,
+            size.height - 135, menu);
+        addButton("+1", 1, size.width - 20,
+            size.height - 135, menu);
+
+        addButton("-5", -5, size.width - 180,
+            size.height - 175, menu);
+        addButton("+5", 5, size.width - 20,
+            size.height - 175, menu);
+
+        addButton("-10", -10, size.width - 180,
+            size.height - 215, menu);
+        addButton("+10", 10, size.width - 20,
+            size.height - 215, menu);
 
         this->addChild(menu, 100);
 
         return true;
     }
 
-    void updateTicksLabel() {
-        auto ticks =
-            Mod::get()->getSettingValue<int64_t>("frame-ticks");
+    void addButton(
+        const char* text,
+        int amount,
+        float x,
+        float y,
+        CCMenu* menu
+    ) {
+        auto sprite = ButtonSprite::create(text);
 
-        auto oldLabel = this->getChildByID("clickfix-ticks");
-
-        if (oldLabel)
-            oldLabel->removeFromParent();
-
-        auto label = CCLabelBMFont::create(
-            fmt::format("{} TICKS", ticks).c_str(),
-            "bigFont.fnt"
+        auto button = CCMenuItemSpriteExtra::create(
+            sprite,
+            this,
+            menu_selector(ClickFixMenu::onButton)
         );
 
-        label->setID("clickfix-ticks");
-        label->setScale(0.65f);
+        button->setTag(amount);
+        button->setScale(0.65f);
+        button->setPosition({x, y});
 
-        auto size = CCDirector::sharedDirector()->getWinSize();
-
-        label->setPosition({size.width / 2, 100});
-
-        this->addChild(label, 101);
+        menu->addChild(button);
     }
 
-    void onToggle(CCObject*) {
-        bool enabled =
-            !Mod::get()->getSettingValue<bool>("clickfix-enabled");
+    void onButton(CCObject* sender) {
+        auto button =
+            static_cast<CCMenuItemSpriteExtra*>(sender);
 
-        Mod::get()->setSettingValue<bool>(
-            "clickfix-enabled", enabled
-        );
+        int amount = button->getTag();
 
-        auto state = this->getChildByID("clickfix-state");
+        if (amount == 0) {
+            bool enabled =
+                Mod::get()->getSettingValue<bool>(
+                    "clickfix-enabled"
+                );
 
-        if (state) {
-            static_cast<CCLabelBMFont*>(state)->setString(
-                enabled ? "CLICKFIX: ON" : "CLICKFIX: OFF"
+            Mod::get()->setSettingValue<bool>(
+                "clickfix-enabled", !enabled
             );
-        }
-    }
 
-    void onTickChange(CCObject* sender) {
-        auto button = static_cast<CCMenuItemSpriteExtra*>(sender);
+            updateState();
+            return;
+        }
 
         int64_t ticks =
-            Mod::get()->getSettingValue<int64_t>("frame-ticks");
+            Mod::get()->getSettingValue<int64_t>(
+                "frame-ticks"
+            );
 
-        ticks += button->getTag();
+        ticks += amount;
 
-        if (ticks < 1)
-            ticks = 1;
-
-        if (ticks > 1000)
-            ticks = 1000;
+        if (ticks < 1) ticks = 1;
+        if (ticks > 1000) ticks = 1000;
 
         Mod::get()->setSettingValue<int64_t>(
             "frame-ticks", ticks
         );
 
-        updateTicksLabel();
-    }
-};
-
-// Monitoramento de cliques
-class $modify(ClickFixPlayerObject, PlayerObject) {
-    bool pushButton(PlayerButton button) {
-        return PlayerObject::pushButton(button);
+        updateTicks();
     }
 
-    bool releaseButton(PlayerButton button) {
-        return PlayerObject::releaseButton(button);
+    void updateState() {
+        bool enabled =
+            Mod::get()->getSettingValue<bool>(
+                "clickfix-enabled"
+            );
+
+        auto label = this->getChildByID("clickfix-state");
+
+        if (label) {
+            static_cast<CCLabelBMFont*>(label)->setString(
+                enabled ? "CLICKFIX: ON" : "CLICKFIX: OFF"
+            );
+        }
+    }
+
+    void updateTicks() {
+        int64_t ticks =
+            Mod::get()->getSettingValue<int64_t>(
+                "frame-ticks"
+            );
+
+        auto label = this->getChildByID("clickfix-ticks");
+
+        if (label) {
+            static_cast<CCLabelBMFont*>(label)->setString(
+                fmt::format("{} TICKS", ticks).c_str()
+            );
+        }
     }
 };
