@@ -1,17 +1,28 @@
 
 #include <Geode/Geode.hpp>
 #include <Geode/modify/MenuLayer.hpp>
+#include <Geode/utils/NodeIDs.hpp>
 
 using namespace geode::prelude;
 
-class $modify(ClickFixMenu, MenuLayer) {
+class $modify(ClickFixMenuLayer, MenuLayer) {
+
+    static void onModify(auto& self) {
+        self.setHookPriority(
+            "MenuLayer::init",
+            geode::node_ids::GEODE_ID_PRIORITY
+        );
+    }
+
     bool init() {
         if (!MenuLayer::init())
             return false;
 
-        log::info("ClickFix: MenuLayer carregado!");
+        NodeIDs::provideFor(this);
 
-        auto menu = this->getChildByID("bottom-menu");
+        auto menu = static_cast<CCMenu*>(
+            this->getChildByID("bottom-menu")
+        );
 
         if (!menu) {
             log::error("ClickFix: bottom-menu nao encontrado!");
@@ -23,11 +34,15 @@ class $modify(ClickFixMenu, MenuLayer) {
         auto button = CCMenuItemSpriteExtra::create(
             sprite,
             this,
-            menu_selector(ClickFixMenu::onClick)
+            menu_selector(ClickFixMenuLayer::onClick)
         );
+
+        button->setID("clickfix-button"_spr);
 
         menu->addChild(button);
         menu->updateLayout();
+
+        log::info("ClickFix: botao criado!");
 
         return true;
     }
@@ -35,7 +50,7 @@ class $modify(ClickFixMenu, MenuLayer) {
     void onClick(CCObject*) {
         FLAlertLayer::create(
             "ClickFix Mobile",
-            "O menu esta funcionando!",
+            "O botao esta funcionando!",
             "OK"
         )->show();
     }
