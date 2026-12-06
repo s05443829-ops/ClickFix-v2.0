@@ -1,0 +1,30 @@
+name: Build ClickFix Mobile
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Baixar código
+        uses: actions/checkout@v4
+
+      - name: Compilar mod Android
+        id: build
+        uses: geode-sdk/build-geode-mod@main
+        with:
+          target: Android64
+          sdk: given
+
+      - name: Disponibilizar arquivo .geode
+        uses: actions/upload-artifact@v4
+        with:
+          name: ClickFix-Mobile
+          path: ${{ steps.build.outputs.build-output }}
