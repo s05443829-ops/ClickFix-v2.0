@@ -1,4 +1,5 @@
 
+
 {
   "geode": "6.1.0",
   "gd": {
@@ -8,13 +9,21 @@
   "name": "ClickFix Mobile",
   "version": "1.2.1",
   "developer": "Miguelfxcs",
-  "description": "Melhorias de registro de toque e resposta de entrada no Geometry Dash Mobile.",
+  "description": "ClickFix Mobile com menu e configuração de ticks.",
   "settings": {
     "clickfix-enabled": {
       "name": "ClickFix",
       "description": "Ativa ou desativa o ClickFix Mobile.",
       "type": "bool",
       "default": true
+    },
+    "frame-ticks": {
+      "name": "Frame Ticks",
+      "description": "Valor configurável de ticks.",
+      "type": "int",
+      "default": 5,
+      "min": 1,
+      "max": 1000
     }
   }
 }
